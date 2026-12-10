@@ -52,5 +52,14 @@ def detail(kode: str):
     raise HTTPException(status_code=404, detail=f"Mata kuliah {kode} tidak ditemukan")
 
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
+@app.post("/matkul", response_model=MatkulOut, status_code=201)
+def tambah(data: MatkulIn):
+    for m in DATA:
+        if m["kode"] == data.kode:
+            raise HTTPException(status_code=409, detail=f"Kode {data.kode} sudah ada")
+    baru = data.model_dump()
+    DATA.append(baru)
+    return baru
+
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
