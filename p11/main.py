@@ -29,6 +29,10 @@ class MatkulOut(BaseModel):
     nama: str
     sks: int
 
+class MatkulUbah(BaseModel):
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
 @app.get("/")
 def beranda():
     return {"pesan": "API KRS berjalan"}
@@ -62,4 +66,12 @@ def tambah(data: MatkulIn):
     return baru
 
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
+@app.put("/matkul/{kode}", response_model=MatkulOut)
+def ubah(kode: str, data: MatkulUbah):
+    for m in DATA:
+        if m["kode"] == kode:
+            m["nama"] = data.nama
+            m["sks"] = data.sks
+            return m
+    raise HTTPException(status_code=404, detail=f"Mata kuliah {kode} tidak ditemukan")
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
