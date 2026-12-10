@@ -74,4 +74,12 @@ def ubah(kode: str, data: MatkulUbah):
             m["sks"] = data.sks
             return m
     raise HTTPException(status_code=404, detail=f"Mata kuliah {kode} tidak ditemukan")
+
+@app.delete("/matkul/{kode}", status_code=204)
+def hapus(kode: str):
+    for m in DATA:
+        if m["kode"] == kode:
+            DATA.remove(m)
+            return
+    raise HTTPException(status_code=404, detail=f"Mata kuliah {kode} tidak ditemukan")
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
