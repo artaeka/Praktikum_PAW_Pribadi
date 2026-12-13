@@ -10,7 +10,7 @@ kode_baru = "IF25-21040"
 ada = db.scalar(select(Matkul).where(Matkul.kode == kode_baru))
 if ada is None:
     db.add(Matkul(kode=kode_baru, nama="Rekayasa Perangkat Lunak", sks=3))
-    # db.commit()   <- sengaja dihapus
+    db.commit()
     print("Ditambahkan:", kode_baru)
 else:
     print("Sudah ada di basis data:", kode_baru)
