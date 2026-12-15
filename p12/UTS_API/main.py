@@ -4,7 +4,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from database import SessionLocal
 from models import Proyek, Kategori
-from schemas import ProyekIn, ProyekOut, KategoriIn, KategoriOut
+from schemas import (ProyekIn, ProyekOut, KategoriIn, KategoriOut,
+                     DeskripsiIn, SaranOut)
+import ai
 
 app = FastAPI(title="API Portofolio Proyek")
 
@@ -61,6 +63,13 @@ def tambah_proyek(data: ProyekIn, db: Session = Depends(get_db)):
     p = Proyek(**data.model_dump())
     db.add(p); db.commit(); db.refresh(p)
     return p
+
+@app.post("/proyek/saran-ai", response_model=SaranOut)
+def saran_proyek(data: DeskripsiIn, db: Session = Depends(get_db)):
+    semua = db.query(Kategori).order_by(Kategori.nama).all()
+    if not semua:
+        raise HTTPException(409, "Belum ada kategori. Tambahkan kategori dulu.")
+    return ai.buat_saran(data.teks, semua)
 
 @app.put("/proyek/{proyek_id}", response_model=ProyekOut)
 def ubah_proyek(proyek_id: int, data: ProyekIn, db: Session = Depends(get_db)):
